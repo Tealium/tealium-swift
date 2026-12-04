@@ -1,5 +1,5 @@
 # Uncomment the next line to define a global platform for your project
-platform :ios, '12.0'
+platform :ios, '15.0'
 
 target 'TealiumVisitorProfileDemo' do
   # Comment the next line if you don't want to use dynamic frameworks
@@ -22,8 +22,8 @@ target 'TealiumVisitorProfileDemo' do
           target_components = deployment_target.split
             if target_components.length > 0
               target_initial = target_components[0].to_i
-                if target_initial < 9
-                  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = "9.0"
+                if target_initial < 15
+                  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = "15.0"
                 end
             end
       end

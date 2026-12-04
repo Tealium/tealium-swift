@@ -1,10 +1,10 @@
-// swift-tools-version:5.5
+// swift-tools-version:5.7
 
 import PackageDescription
 
 let package = Package(
     name: "TealiumSwift",
-    platforms: [ .iOS(.v12), .macOS(.v10_14), .tvOS(.v12), .watchOS(.v4) ],
+    platforms: [ .iOS(.v15), .macOS(.v12), .tvOS(.v15), .watchOS(.v9) ],
     products: [
         .library(
             name: "TealiumAttribution",

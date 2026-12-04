@@ -64,13 +64,11 @@ Pod::Spec.new do |s|
   s.swift_version = "5.0"
 
   #  When using multiple platforms
-  # iOS 11 is required for SwiftUI to be optionally included. See https://github.com/CocoaPods/CocoaPods/issues/8915. 
-  # Clients can always have the Xcode project on iOS 9, and add a post-install script to lower this ios deployment target, 
-  # but they have to specify iOS 11 on their podfile.
-  s.ios.deployment_target = "12.0" 
-  s.osx.deployment_target = "10.14"
-  s.watchos.deployment_target = "4.0"
-  s.tvos.deployment_target = "12.0"
+  # These are the lowest deployment targets supported by Xcode 27.
+  s.ios.deployment_target = "15.0"
+  s.osx.deployment_target = "12.0"
+  s.watchos.deployment_target = "9.0"
+  s.tvos.deployment_target = "15.0"
 
 
   # ――― Source Location ―――――――――――――――――――――――――――――――――――――――――――――――――――――――――― #

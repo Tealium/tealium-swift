@@ -1,13 +1,13 @@
 PODS:
-  - tealium-swift (2.18.1):
-    - tealium-swift/TealiumFull (= 2.18.1)
-  - tealium-swift/Collect (2.18.1):
+  - tealium-swift (2.19.0):
+    - tealium-swift/TealiumFull (= 2.19.0)
+  - tealium-swift/Collect (2.19.0):
     - tealium-swift/Core
-  - tealium-swift/Core (2.18.1)
-  - tealium-swift/Lifecycle (2.18.1):
+  - tealium-swift/Core (2.19.0)
+  - tealium-swift/Lifecycle (2.19.0):
     - tealium-swift/Core
-  - tealium-swift/TealiumFull (2.18.1)
-  - tealium-swift/VisitorService (2.18.1):
+  - tealium-swift/TealiumFull (2.19.0)
+  - tealium-swift/VisitorService (2.19.0):
     - tealium-swift/Core
 
 DEPENDENCIES:
@@ -22,8 +22,8 @@ EXTERNAL SOURCES:
     :path: "../.."
 
 SPEC CHECKSUMS:
-  tealium-swift: 7ed9213029e95f3b4207fae3640d9e6cf5746ba7
+  tealium-swift: 9fa3a7490986dacb2bcea73a6025d20f12a05434
 
-PODFILE CHECKSUM: e9decae1a597032f7b4e373adc4add77507a031d
+PODFILE CHECKSUM: eec173d612e50235a5cd8d9804e634ab7cad050e
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0
