@@ -7,9 +7,7 @@
 
 #if os(iOS)
 import Foundation
-#if tagmanagement
 import TealiumCore
-#endif
 
 extension Dictionary where Key == String, Value == Any {
 

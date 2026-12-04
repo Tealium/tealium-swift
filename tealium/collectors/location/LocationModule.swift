@@ -8,9 +8,7 @@
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import CoreLocation
 import Foundation
-#if location
 import TealiumCore
-#endif
 
 /// Module to add app related data to track calls.
 public class LocationModule: Collector {

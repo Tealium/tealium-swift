@@ -7,9 +7,7 @@
 
 import Foundation
 import StoreKit
-#if inapppurchase
 import TealiumCore
-#endif
 
 @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 final class InAppPurchaseManager {

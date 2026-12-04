@@ -6,9 +6,7 @@
 //
 
 import StoreKit
-#if inapppurchase
 import TealiumCore
-#endif
 
 public extension Collectors {
     static let InAppPurchase = InAppPurchaseModule.self

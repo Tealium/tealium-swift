@@ -5,7 +5,7 @@ on: [pull_request]
 jobs:
   install:
     name: Setup Fastlane
-    runs-on: macos-14
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v2
       - uses: ruby/setup-ruby@v1
@@ -17,14 +17,14 @@ jobs:
   test_iOS:
     needs: install
     name: iOS Tests
-    runs-on: macos-14
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
       working-directory: ./builder
     strategy:
       matrix:
-        destination: ["platform=iOS Simulator,OS=17.5,name=iPhone 15 Pro"]
+        destination: ["platform=iOS Simulator,name=iPhone 18 Pro,OS=latest"]
         scheme:
             - TealiumAppDelegateProxyTests-iOS
             - TealiumAttributionTests-iOS
@@ -54,7 +54,7 @@ jobs:
   test_macOS:
     needs: install
     name: macOS Tests
-    runs-on: macos-14
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
@@ -82,14 +82,14 @@ jobs:
   test_tvOS:
     needs: install
     name: tvOS Tests
-    runs-on: macos-14
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
       working-directory: ./builder
     strategy:
       matrix:
-        destination: ["platform=tvOS Simulator,name=Apple TV"]
+        destination: ["platform=tvOS Simulator,name=Apple TV 4K (4th generation),OS=latest"]
         scheme:
           - TealiumAutotrackingTests-tvOS
           - TealiumCoreTests-tvOS
@@ -110,14 +110,14 @@ jobs:
         working-directory: ${{env.working-directory}}
   test_Autotracking_iOS_uiTests:
     name: Test TealiumAutotracking iOS UI Tests
-    runs-on: macos-14
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
       working-directory: ./builder
     strategy:
       matrix:
-        destination: ["platform=iOS Simulator,OS=17.5,name=iPhone 15 Pro"]
+        destination: ["platform=iOS Simulator,name=iPhone 18 Pro,OS=latest"]
     steps:
       - name: Setup Xcode version
         uses: maxim-lobanov/setup-xcode@v1
@@ -130,7 +130,7 @@ jobs:
   test_Autotracking_macOS_uiTests:
     needs: install
     name: Test TealiumAutotracking macOS UI Tests
-    runs-on: macos-14
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
@@ -150,14 +150,14 @@ jobs:
   test_Autotracking_tvOS_uiTests:
     needs: install
     name: Test TealiumAutotracking tvOS UI Tests
-    runs-on: macos-14
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
       working-directory: ./builder
     strategy:
       matrix:
-        destination: ["platform=tvOS Simulator,name=Apple TV"]
+        destination: ["platform=tvOS Simulator,name=Apple TV 4K (4th generation),OS=latest"]
     steps:
       - name: Setup Xcode version
         uses: maxim-lobanov/setup-xcode@v1

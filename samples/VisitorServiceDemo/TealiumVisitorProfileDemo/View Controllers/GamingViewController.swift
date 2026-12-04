@@ -6,7 +6,7 @@
 //
 
 import SwiftConfettiView
-import TealiumSwift
+import TealiumCore
 import UIKit
 
 class GamingViewController: UIViewController {

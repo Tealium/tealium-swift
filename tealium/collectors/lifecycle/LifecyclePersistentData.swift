@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if lifecycle
 import TealiumCore
-#endif
 
 open class LifecyclePersistentData {
 

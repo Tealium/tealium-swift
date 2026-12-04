@@ -1,10 +1,10 @@
-// swift-tools-version:5.5
+// swift-tools-version:5.7
 
 import PackageDescription
 
 let package = Package(
     name: "TealiumSwift",
-    platforms: [ .iOS(.v12), .macOS(.v10_14), .tvOS(.v12), .watchOS(.v4) ],
+    platforms: [ .iOS(.v15), .macOS(.v12), .tvOS(.v15), .watchOS(.v9) ],
     products: [
         .library(
             name: "TealiumAttribution",
@@ -64,15 +64,13 @@ let package = Package(
         .target(
             name: "TealiumAttribution",
             dependencies: ["TealiumCore"],
-            path: "tealium/collectors/attribution/",
-            swiftSettings: [.define("attribution")]
+            path: "tealium/collectors/attribution/"
         ),
         .target(
             name: "TealiumAutotracking",
             dependencies: ["TealiumCore"],
             path: "tealium/collectors/autotracking",
-            exclude: ["objc"],
-            swiftSettings: [.define("autotracking")]
+            exclude: ["objc"]
         ),
         .target(
             name: "TealiumAutotrackingObjC",
@@ -82,56 +80,47 @@ let package = Package(
         .target(
             name: "TealiumCollect",
             dependencies: ["TealiumCore"],
-            path: "tealium/dispatchers/collect/",
-            swiftSettings: [.define("collect")]
+            path: "tealium/dispatchers/collect/"
         ),
         .target(
             name: "TealiumInAppPurchase",
             dependencies: ["TealiumCore"],
-            path: "tealium/collectors/inapppurchase/",
-            swiftSettings: [.define("inapppurchase")]
+            path: "tealium/collectors/inapppurchase/"
         ),
         .target(
             name: "TealiumLifecycle",
             dependencies: ["TealiumCore"],
-            path: "tealium/collectors/lifecycle/",
-            swiftSettings: [.define("lifecycle")]
+            path: "tealium/collectors/lifecycle/"
         ),
         .target(
             name: "TealiumLocation",
             dependencies: ["TealiumCore"],
-            path: "tealium/collectors/location/",
-            swiftSettings: [.define("location")]
+            path: "tealium/collectors/location/"
         ),
         .target(
             name: "TealiumMedia",
             dependencies: ["TealiumCore"],
-            path: "tealium/collectors/media/",
-            swiftSettings: [.define("media")]
+            path: "tealium/collectors/media/"
         ),
         .target(
             name: "TealiumRemoteCommands",
             dependencies: ["TealiumCore"],
-            path: "tealium/dispatchers/remotecommands/",
-            swiftSettings: [.define("remotecommands")]
+            path: "tealium/dispatchers/remotecommands/"
         ),
         .target(
             name: "TealiumTagManagement",
             dependencies: ["TealiumCore"],
-            path: "tealium/dispatchers/tagmanagement/",
-            swiftSettings: [.define("tagmanagement")]
+            path: "tealium/dispatchers/tagmanagement/"
         ),
         .target(
             name: "TealiumVisitorService",
             dependencies: ["TealiumCore"],
-            path: "tealium/collectors/visitorservice/",
-            swiftSettings: [.define("visitorservice")]
+            path: "tealium/collectors/visitorservice/"
         ),
         .target(
             name: "TealiumMomentsAPI",
             dependencies: ["TealiumCore"],
-            path: "tealium/collectors/momentsapi/",
-            swiftSettings: [.define("momentsapi")]
+            path: "tealium/collectors/momentsapi/"
         ),
     ]
 )

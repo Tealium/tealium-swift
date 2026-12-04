@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if media
 import TealiumCore
-#endif
 
 public class MediaContent: Codable {
     var uuid = UUID().uuidString

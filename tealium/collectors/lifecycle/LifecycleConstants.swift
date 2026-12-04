@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if lifecycle
 import TealiumCore
-#endif
 
 public extension TealiumDataKey {
     static let migratedLifecycle = "migrated_lifecycle"
