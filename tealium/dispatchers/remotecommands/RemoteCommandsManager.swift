@@ -6,9 +6,7 @@
 
 #if os(iOS)
 import Foundation
-#if remotecommands
 import TealiumCore
-#endif
 
 /// Manages instances of TealiumRemoteCommand
 public class RemoteCommandsManager: NSObject, RemoteCommandsManagerProtocol {

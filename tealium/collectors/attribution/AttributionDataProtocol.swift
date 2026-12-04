@@ -7,9 +7,7 @@
 
 #if os(iOS)
 import Foundation
-#if attribution
 import TealiumCore
-#endif
 
 public protocol AttributionDataProtocol {
 

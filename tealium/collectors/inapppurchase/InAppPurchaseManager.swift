@@ -7,9 +7,7 @@
 
 import Foundation
 import StoreKit
-#if inapppurchase
 import TealiumCore
-#endif
 
 /// The fields of a StoreKit `Transaction` that the module reads.
 /// `Transaction` has no public initializer, so this type is what lets the tracking rules be tested without StoreKit.

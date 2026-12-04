@@ -6,9 +6,7 @@
 //  Copyright © 2025 Tealium, Inc. All rights reserved.
 //
 import Foundation
-#if autotracking
 import TealiumCore
-#endif
 
 class BlocklistProvider: ItemsProvider<String> {
     init(config: TealiumConfig,

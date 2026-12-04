@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if autotracking
 import TealiumCore
-#endif
 
 public extension Collectors {
     static let AutoTracking = AutotrackingModule.self

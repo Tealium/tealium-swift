@@ -7,9 +7,7 @@
 
 import Foundation
 import StoreKit
-#if inapppurchase
 import TealiumCore
-#endif
 
 public class InAppPurchaseModule: Collector {
 

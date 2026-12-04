@@ -7,9 +7,7 @@
 
 import Foundation
 
-#if lifecycle
 import TealiumCore
-#endif
 
 // swiftlint:disable type_body_length
 public struct Lifecycle: Codable {

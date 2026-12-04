@@ -9,9 +9,7 @@
 import Foundation
 import UIKit
 import WebKit
-#if tagmanagement
 import TealiumCore
-#endif
 
 extension TealiumConfigKey {
     static let tagManagementOverrideURL = "tagmanagement_override_url"

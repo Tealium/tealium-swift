@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if visitorservice
 import TealiumCore
-#endif
 
 public protocol VisitorServiceDelegate: AnyObject {
     func didUpdate(visitorProfile: TealiumVisitorProfile)

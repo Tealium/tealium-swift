@@ -8,9 +8,7 @@
 #if os(iOS)
 import Foundation
 
-#if remotecommands
 import TealiumCore
-#endif
 
 /// This enum defines how the RemoteCommand is configured by the user.
 ///
