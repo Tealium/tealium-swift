@@ -8,9 +8,7 @@
 #if os(iOS)
 import Foundation
 
-#if attribution
 import TealiumCore
-#endif
 
 extension TealiumDataKey {
     // Advertising IDs

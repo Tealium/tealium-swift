@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if collect
 import TealiumCore
-#endif
 
 class CollectEventDispatcher: CollectProtocol, LoggingDataToStringConverter {
 

@@ -7,9 +7,7 @@
 //
 
 import Foundation
-#if autotracking
 import TealiumCore
-#endif
 
 extension ItemsFileLocation {
     init(blocklistConfiguration config: TealiumConfig) {

@@ -7,9 +7,7 @@
 
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import Foundation
-#if attribution
 import TealiumCore
-#endif
 
 // Apple Documentation: https://searchads.apple.com/v/advanced/help/c/docs/pdf/attribution-api.pdf
 

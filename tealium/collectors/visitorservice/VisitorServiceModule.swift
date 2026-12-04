@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if visitorservice
 import TealiumCore
-#endif
 
 public class VisitorServiceModule: Collector, DispatchListener {
 

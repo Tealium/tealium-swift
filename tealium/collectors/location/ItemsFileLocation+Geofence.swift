@@ -8,9 +8,7 @@
 
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import Foundation
-#if location
 import TealiumCore
-#endif
 
 extension ItemsFileLocation {
     /// Builds a URL from a Tealium config pointing to a hosted JSON file on the Tealium DLE

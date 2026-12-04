@@ -7,9 +7,7 @@
 
 #if os(iOS)
 import Foundation
-#if remotecommands
 import TealiumCore
-#endif
 
 public extension Tealium {
 
