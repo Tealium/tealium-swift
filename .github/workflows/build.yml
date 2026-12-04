@@ -121,7 +121,7 @@ jobs:
             xcodebuild clean  -scheme "TealiumSwiftExample" -destination "generic/platform=iOS Simulator" | grep -q "CLEAN SUCCEEDED" && SUCCESS=true
             ATTEMPT=$(($ATTEMPT+1))
           done
-          set -o pipefail && pod install && env NSUnbufferedIO=YES xcodebuild -workspace TealiumSwiftExample.xcworkspace -scheme "TealiumSwiftExample" -destination "generic/platform=iOS Simulator" clean build | xcpretty
+          set -o pipefail && env NSUnbufferedIO=YES xcodebuild -project TealiumSwiftExample.xcodeproj -scheme "TealiumSwiftExample" -destination "generic/platform=iOS Simulator" clean build | xcpretty
         working-directory: ${{ env.working-directory }}
   build_TealiumSwiftExample_tvOS:
     name: Build TealiumSwiftExample tvOS
@@ -144,7 +144,7 @@ jobs:
             xcodebuild clean  -scheme "TealiumSwiftExample" -destination "generic/platform=iOS Simulator" | grep -q "CLEAN SUCCEEDED" && SUCCESS=true
             ATTEMPT=$(($ATTEMPT+1))
           done
-          set -o pipefail && pod install && env NSUnbufferedIO=YES xcodebuild -workspace TealiumSwiftExample.xcworkspace -scheme "TealiumSwiftTVExample" -destination "generic/platform=tvOS Simulator" clean build | xcpretty
+          set -o pipefail && env NSUnbufferedIO=YES xcodebuild -project TealiumSwiftExample.xcodeproj -scheme "TealiumSwiftTVExample" -destination "generic/platform=tvOS Simulator" clean build | xcpretty
         working-directory: ${{ env.working-directory }}
   build_ConsentManagerDemo:
     name: Build ConsentManagerDemo
@@ -167,7 +167,7 @@ jobs:
             xcodebuild clean -scheme "ConsentManagerDemo" -destination "generic/platform=iOS Simulator" | grep -q "CLEAN SUCCEEDED" && SUCCESS=true
             ATTEMPT=$(($ATTEMPT+1))
           done
-          set -o pipefail && pod install && env NSUnbufferedIO=YES xcodebuild -workspace ConsentManagerDemo.xcworkspace -scheme "ConsentManagerDemo" -destination "generic/platform=iOS Simulator" clean build | xcpretty
+          set -o pipefail && env NSUnbufferedIO=YES xcodebuild -project ConsentManagerDemo.xcodeproj -scheme "ConsentManagerDemo" -destination "generic/platform=iOS Simulator" clean build | xcpretty
         working-directory: ${{ env.working-directory }}
   build_VisitorServiceDemo:
     name: Build TealiumVisitorProfileDemo
@@ -190,5 +190,5 @@ jobs:
             xcodebuild clean -scheme "TealiumVisitorProfileDemo" -destination "generic/platform=iOS Simulator" | grep -q "CLEAN SUCCEEDED" && SUCCESS=true
             ATTEMPT=$(($ATTEMPT+1))
           done
-          set -o pipefail && pod install && env NSUnbufferedIO=YES xcodebuild -workspace TealiumVisitorProfileDemo.xcworkspace -scheme "TealiumVisitorProfileDemo" -destination "generic/platform=iOS Simulator" clean build | xcpretty
+          set -o pipefail && env NSUnbufferedIO=YES xcodebuild -project TealiumVisitorProfileDemo.xcodeproj -scheme "TealiumVisitorProfileDemo" -destination "generic/platform=iOS Simulator" clean build | xcpretty
         working-directory: ${{ env.working-directory }}                                          

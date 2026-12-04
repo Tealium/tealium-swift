@@ -6,7 +6,7 @@
 //
 
 import SCLAlertView
-import TealiumSwift
+import TealiumCore
 import UIKit
 
 class TravelViewController: UIViewController {

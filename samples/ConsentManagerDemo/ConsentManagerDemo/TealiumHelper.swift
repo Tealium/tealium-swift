@@ -5,7 +5,9 @@
 //
 
 import Foundation
-import TealiumSwift
+import TealiumCore
+import TealiumCollect
+import TealiumLifecycle
 
 enum TealiumConfiguration {
     static let account = "tealiummobile"
