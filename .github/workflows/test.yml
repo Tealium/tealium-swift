@@ -2,6 +2,10 @@ name: Tests and Code Coverage
 
 on: [pull_request]
 
+env:
+  FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: 120
+  FASTLANE_XCODEBUILD_SETTINGS_RETRIES: 4
+
 jobs:
   install:
     name: Setup Fastlane
