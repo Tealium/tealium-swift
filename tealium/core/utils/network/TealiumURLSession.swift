@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import TealiumCore
 
 public enum HTTPError: TealiumErrorEnum {
     case transportError(Error)
