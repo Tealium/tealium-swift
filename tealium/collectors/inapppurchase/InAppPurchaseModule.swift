@@ -15,30 +15,19 @@ public class InAppPurchaseModule: Collector {
     weak var delegate: ModuleDelegate?
     public var config: TealiumConfig
     public var data: [String: Any]?
-    // Typed as AnyObject because a stored property can't be availability-gated. Gating the whole class would break the module on
-    // OS versions below StoreKit 2 (iOS 15, macOS 12, tvOS 15, watchOS 8).
-    private(set) var manager: AnyObject?
+    private(set) var manager: InAppPurchaseManager?
 
-    required public init(context: TealiumContext,
-                         delegate: ModuleDelegate?,
-                         diskStorage: TealiumDiskStorageProtocol?,
-                         completion: ModuleCompletion) {
-        self.config = context.config
-        self.delegate = delegate
-        if #available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) {
-            manager = Self.makeManager(context: context, delegate: delegate, diskStorage: diskStorage, transactionSource: StoreKitTransactionSource())
-        } else {
-            let log = TealiumLogRequest(title: "Tealium InAppPurchase",
-                                        message: "In-app purchase tracking requires StoreKit 2 (iOS 15, macOS 12, tvOS 15, watchOS 8) and is disabled on this OS version.",
-                                        info: nil,
-                                        logLevel: .info,
-                                        category: .general)
-            context.config.logger?.log(log)
-        }
-        completion((.success(true), nil))
+    required public convenience init(context: TealiumContext,
+                                     delegate: ModuleDelegate?,
+                                     diskStorage: TealiumDiskStorageProtocol?,
+                                     completion: ModuleCompletion) {
+        self.init(context: context,
+                  delegate: delegate,
+                  diskStorage: diskStorage,
+                  transactionSource: StoreKitTransactionSource(),
+                  completion: completion)
     }
 
-    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
     init(context: TealiumContext,
          delegate: ModuleDelegate?,
          diskStorage: TealiumDiskStorageProtocol?,
@@ -46,23 +35,15 @@ public class InAppPurchaseModule: Collector {
          completion: ModuleCompletion) {
         self.config = context.config
         self.delegate = delegate
-        manager = Self.makeManager(context: context, delegate: delegate, diskStorage: diskStorage, transactionSource: transactionSource)
-        completion((.success(true), nil))
-    }
-
-    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
-    private static func makeManager(context: TealiumContext,
-                                    delegate: ModuleDelegate?,
-                                    diskStorage: TealiumDiskStorageProtocol?,
-                                    transactionSource: InAppPurchaseTransactionSource) -> InAppPurchaseManager {
         // The dedup ids must survive relaunches even when config.diskStorageEnabled is false, or unfinished transactions are re-tracked on every launch.
         let storage = diskStorage ?? TealiumDiskStorage(config: context.config,
                                                         forModule: ModuleNames.inapppurchase.lowercased(),
                                                         isCritical: true)
-        return InAppPurchaseManager(delegate: delegate,
-                                    diskStorage: storage,
-                                    logger: context.config.logger,
-                                    transactionSource: transactionSource)
+        manager = InAppPurchaseManager(delegate: delegate,
+                                       diskStorage: storage,
+                                       logger: context.config.logger,
+                                       transactionSource: transactionSource)
+        completion((.success(true), nil))
     }
 
     /// Tracks a purchase made by the app. Pass the `VerificationResult` from the app's own purchase call, such as the value in
@@ -86,8 +67,7 @@ public class InAppPurchaseModule: Collector {
     /// Get this module via `tealium.inAppPurchase`. It is `nil` until Tealium has finished initializing,
     /// and `nil` if `Collectors.InAppPurchase` isn't in `config.collectors`.
     /// Tealium never calls `finish()`, so the app still has to after delivering the content.
-    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
     public func track(_ result: VerificationResult<Transaction>) {
-        (manager as? InAppPurchaseManager)?.handle(InAppPurchaseVerification(result), autotracked: false)
+        manager?.handle(InAppPurchaseVerification(result), autotracked: false)
     }
 }

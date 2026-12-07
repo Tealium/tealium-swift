@@ -11,7 +11,6 @@ import TealiumCore
 
 /// The fields of a StoreKit `Transaction` that the module reads.
 /// `Transaction` has no public initializer, so this type is what lets the tracking rules be tested without StoreKit.
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 struct InAppPurchaseTransaction: Equatable, Sendable {
     let id: UInt64
     let productID: String
@@ -28,7 +27,6 @@ struct InAppPurchaseTransaction: Equatable, Sendable {
     }
 }
 
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 extension InAppPurchaseTransaction {
     init(_ transaction: Transaction) {
         self.init(id: transaction.id,
@@ -42,7 +40,6 @@ extension InAppPurchaseTransaction {
 }
 
 /// A StoreKit `VerificationResult<Transaction>`, reduced to what the module reads.
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 enum InAppPurchaseVerification: Sendable {
     case verified(InAppPurchaseTransaction)
     case unverified(id: UInt64, error: VerificationResult<Transaction>.VerificationError)
@@ -67,7 +64,6 @@ enum InAppPurchaseVerification: Sendable {
 }
 
 /// Where the manager gets transactions from: StoreKit in the SDK, a fake in tests.
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 protocol InAppPurchaseTransactionSource: Sendable {
     /// Transactions that StoreKit creates or updates while the app runs (`Transaction.updates`).
     func updates() -> AsyncStream<InAppPurchaseVerification>
@@ -75,7 +71,6 @@ protocol InAppPurchaseTransactionSource: Sendable {
     func unfinished() -> AsyncStream<InAppPurchaseVerification>
 }
 
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 struct StoreKitTransactionSource: InAppPurchaseTransactionSource {
     func updates() -> AsyncStream<InAppPurchaseVerification> {
         AsyncStream { continuation in
@@ -102,7 +97,6 @@ struct StoreKitTransactionSource: InAppPurchaseTransactionSource {
     }
 }
 
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 final class InAppPurchaseManager {
 
     weak var delegate: ModuleDelegate?

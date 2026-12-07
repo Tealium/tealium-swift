@@ -24,7 +24,6 @@ public extension Tealium {
 
 }
 
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 extension InAppPurchaseTransaction {
     func toTealiumEvent(autotracked: Bool) -> TealiumEvent {
         let data: [String: Any] = [

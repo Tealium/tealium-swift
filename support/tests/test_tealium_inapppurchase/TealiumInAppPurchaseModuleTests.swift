@@ -14,7 +14,6 @@ import XCTest
 private let productId = "com.tealium.iOSTealiumTestApp.product1"
 
 /// Feeds the manager transactions instead of StoreKit, so the tracking rules are tested without StoreKit Testing.
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 private final class FakeTransactionSource: InAppPurchaseTransactionSource, @unchecked Sendable {
     private let updatesStream: AsyncStream<InAppPurchaseVerification>
     private let updatesContinuation: AsyncStream<InAppPurchaseVerification>.Continuation
@@ -294,7 +293,7 @@ class InAppPurchaseManagerTests: XCTestCase {
                                              delegate: self,
                                              diskStorage: nil,
                                              transactionSource: FakeTransactionSource(unfinished: unfinished)) { _ in }
-            await (module.manager as? InAppPurchaseManager)?.unfinishedTask?.value
+            await module.manager?.unfinishedTask?.value
             return module
         }
         let moduleA = await startModule()
@@ -362,9 +361,8 @@ extension InAppPurchaseManagerTests: ModuleDelegate {
 /// Checks the wiring to StoreKit itself (`Transaction.updates`, `Transaction.unfinished` and the public `track(_:)`) against
 /// StoreKit Testing. The tracking rules are covered by `InAppPurchaseManagerTests`.
 ///
-/// In the first test process on a newly created simulator, `Product.products(for:)` returns nothing and
-/// `SKTestSession.buyProduct(identifier:)` throws `unknown`, whatever the test does. Processes started after it work,
-/// so on a new simulator run the scheme twice.
+/// Skipped when `TEALIUM_SKIP_STOREKIT_TESTS` is set, as on CI: in the first test process on a newly created simulator,
+/// `Product.products(for:)` returns nothing and `SKTestSession.buyProduct(identifier:)` throws `unknown`, whatever the test does.
 @available(iOS 17, tvOS 17, *)
 class InAppPurchaseModuleTests: XCTestCase {
 
@@ -381,6 +379,8 @@ class InAppPurchaseModuleTests: XCTestCase {
     }
 
     override func setUp() async throws {
+        try XCTSkipIf(ProcessInfo.processInfo.environment["TEALIUM_SKIP_STOREKIT_TESTS"] != nil,
+                      "StoreKit Testing is unreliable on CI; run these tests locally.")
         session = try SKTestSession(configurationFileNamed: "StoreKitTesting")
         session.disableDialogs = true
         session.clearTransactions()
@@ -410,7 +410,7 @@ class InAppPurchaseModuleTests: XCTestCase {
         let config = TestTealiumHelper().getConfig()
         // In-memory storage keeps persisted transaction ids from leaking across tests, since SKTestSession ids can repeat after clearTransactions().
         module = InAppPurchaseModule(context: TestTealiumHelper.context(with: config), delegate: self, diskStorage: MockTealiumDiskStorage()) { _ in }
-        await (module?.manager as? InAppPurchaseManager)?.unfinishedTask?.value
+        await module?.manager?.unfinishedTask?.value
     }
 
     // SKTestSession can emit a Product.purchase() result on Transaction.updates as well, and the dedup then drops the manual track.
