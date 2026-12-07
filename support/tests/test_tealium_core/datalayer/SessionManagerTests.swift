@@ -16,11 +16,14 @@ class SessionManagerTests: XCTestCase {
     var mockSessionStarter = MockTealiumSessionStarter()
     var mockURLSession = MockURLSessionSessionStarter()
     var mockDiskStorage = MockDataLayerDiskStorage()
-    var timeTraveler = TimeTraveler()
+    var timeTraveler: TimeTraveler!
     var lastTrackDate: Date!
     var numberOfTracks: Int!
 
     override func setUpWithError() throws {
+        // Created per test: XCTest creates every test case instance when the bundle starts, so a stored-property TimeTraveler
+        // would date from then and a test that runs later in a slow run would see its dates already in the past.
+        timeTraveler = TimeTraveler()
         config = TealiumConfig(account: "testAccount", profile: "testProfile", environment: "testEnvironment")
         eventDataManager = DataLayer(config: config, diskStorage: mockDiskStorage, sessionStarter: mockSessionStarter)
     }

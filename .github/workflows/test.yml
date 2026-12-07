@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        destination: ["platform=iOS Simulator,name=iPhone 18 Pro,OS=latest"]
+        device: ["iPhone 18 Pro"]
         scheme:
             - TealiumAppDelegateProxyTests-iOS
             - TealiumAttributionTests-iOS
@@ -48,8 +48,17 @@ jobs:
         with:
           xcode-version: latest-stable
       - uses: actions/checkout@v2
+      - name: Boot simulator
+        id: simulator
+        run: .github/scripts/boot-simulator.sh iOS "${{ matrix.device }}"
+      # On a new simulator the first test process gets nothing from StoreKit Testing: Product.products(for:) is empty and
+      # SKTestSession.buyProduct(identifier:) throws "unknown". Processes started after it work, so this run only warms it up.
+      - name: Warm up StoreKit Testing
+        if: matrix.scheme == 'TealiumInAppPurchaseTests-iOS'
+        run: fastlane scan --scheme "${{ matrix.scheme }}" --derived-data-path "./build" --output_directory "./warmup_output" --fail_build false --parallel_testing false --xcodebuild_formatter "xcbeautify -q --is-ci" --destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}"
+        working-directory: ${{env.working-directory}}
       - name: Test - "${{ matrix.scheme }}"
-        run: fastlane scan --scheme "${{ matrix.scheme }}" --output_files "${{ matrix.scheme }}" --derived-data-path "./build" --skip_build true --result_bundle true --output_types junit --xcodebuild_formatter "xcbeautify -q --is-ci"  --destination "${{ matrix.destination }}"
+        run: fastlane scan --scheme "${{ matrix.scheme }}" --output_files "${{ matrix.scheme }}" --derived-data-path "./build" --skip_build true --result_bundle true --output_types junit --parallel_testing false --xcodebuild_formatter "xcbeautify -q --is-ci"  --destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}"
         working-directory: ${{env.working-directory}}
   test_macOS:
     needs: install
@@ -89,7 +98,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        destination: ["platform=tvOS Simulator,name=Apple TV 4K (4th generation),OS=latest"]
+        device: ["Apple TV 4K (4th generation)"]
         scheme:
           - TealiumAutotrackingTests-tvOS
           - TealiumCoreTests-tvOS
@@ -105,8 +114,11 @@ jobs:
         with:
           xcode-version: latest-stable
       - uses: actions/checkout@v2
+      - name: Boot simulator
+        id: simulator
+        run: .github/scripts/boot-simulator.sh tvOS "${{ matrix.device }}"
       - name: Test - "${{ matrix.scheme }}"
-        run: rm -rf output && fastlane scan --scheme "${{ matrix.scheme }}" --derived_data_path ./output --code_coverage true --skip_build true  --destination "${{ matrix.destination }}"
+        run: rm -rf output && fastlane scan --scheme "${{ matrix.scheme }}" --derived_data_path ./output --code_coverage true --skip_build true --parallel_testing false --destination "platform=tvOS Simulator,id=${{ steps.simulator.outputs.udid }}"
         working-directory: ${{env.working-directory}}
   test_Autotracking_iOS_uiTests:
     name: Test TealiumAutotracking iOS UI Tests
@@ -116,15 +128,18 @@ jobs:
       working-directory: ./builder
     strategy:
       matrix:
-        destination: ["platform=iOS Simulator,name=iPhone 18 Pro,OS=latest"]
+        device: ["iPhone 18 Pro"]
     steps:
       - name: Setup Xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
       - uses: actions/checkout@v2
+      - name: Boot simulator
+        id: simulator
+        run: .github/scripts/boot-simulator.sh iOS "${{ matrix.device }}"
       - name: Test TealiumAutotracking iOS UI Tests
-        run: rm -rf output && fastlane scan --scheme "TealiumAutotrackingUITests-iOS" --derived_data_path ./output --code_coverage false --skip_build true --destination "${{ matrix.destination }}"
+        run: rm -rf output && fastlane scan --scheme "TealiumAutotrackingUITests-iOS" --derived_data_path ./output --code_coverage false --skip_build true --parallel_testing false --destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}"
         working-directory: ${{ env.working-directory }}
   test_Autotracking_macOS_uiTests:
     needs: install
@@ -154,13 +169,16 @@ jobs:
       working-directory: ./builder
     strategy:
       matrix:
-        destination: ["platform=tvOS Simulator,name=Apple TV 4K (4th generation),OS=latest"]
+        device: ["Apple TV 4K (4th generation)"]
     steps:
       - name: Setup Xcode version
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
       - uses: actions/checkout@v2
+      - name: Boot simulator
+        id: simulator
+        run: .github/scripts/boot-simulator.sh tvOS "${{ matrix.device }}"
       - name: Test TealiumAutotracking tvOS UI Tests
-        run: rm -rf output && fastlane scan --scheme "TealiumAutotrackingUITests-tvOS" --derived_data_path ./output --code_coverage false --skip_build true  --destination "${{ matrix.destination }}"
+        run: rm -rf output && fastlane scan --scheme "TealiumAutotrackingUITests-tvOS" --derived_data_path ./output --code_coverage false --skip_build true --parallel_testing false --destination "platform=tvOS Simulator,id=${{ steps.simulator.outputs.udid }}"
         working-directory: ${{ env.working-directory }}
