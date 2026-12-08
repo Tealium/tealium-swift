@@ -28,11 +28,7 @@ public class InAppPurchaseModule: Collector {
         self.config = context.config
         self.delegate = delegate
         if #available(iOS 15, macOS 12, tvOS 15, watchOS 8, *) {
-            // The dedup ids must survive relaunches even when config.diskStorageEnabled is false, or unfinished transactions are re-tracked on every launch.
-            let storage = diskStorage ?? TealiumDiskStorage(config: context.config,
-                                                            forModule: ModuleNames.inapppurchase.lowercased(),
-                                                            isCritical: true)
-            manager = InAppPurchaseManager(delegate: delegate, diskStorage: storage, logger: context.config.logger)
+            manager = Self.makeManager(context: context, delegate: delegate, diskStorage: diskStorage, transactionSource: StoreKitTransactionSource())
         } else {
             let log = TealiumLogRequest(title: "Tealium InAppPurchase",
                                         message: "In-app purchase tracking requires StoreKit 2 (iOS 15, macOS 12, tvOS 15, watchOS 8) and is disabled on this OS version.",
@@ -42,6 +38,33 @@ public class InAppPurchaseModule: Collector {
             context.config.logger?.log(log)
         }
         completion((.success(true), nil))
+    }
+
+    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
+    init(context: TealiumContext,
+         delegate: ModuleDelegate?,
+         diskStorage: TealiumDiskStorageProtocol?,
+         transactionSource: InAppPurchaseTransactionSource,
+         completion: ModuleCompletion) {
+        self.config = context.config
+        self.delegate = delegate
+        manager = Self.makeManager(context: context, delegate: delegate, diskStorage: diskStorage, transactionSource: transactionSource)
+        completion((.success(true), nil))
+    }
+
+    @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
+    private static func makeManager(context: TealiumContext,
+                                    delegate: ModuleDelegate?,
+                                    diskStorage: TealiumDiskStorageProtocol?,
+                                    transactionSource: InAppPurchaseTransactionSource) -> InAppPurchaseManager {
+        // The dedup ids must survive relaunches even when config.diskStorageEnabled is false, or unfinished transactions are re-tracked on every launch.
+        let storage = diskStorage ?? TealiumDiskStorage(config: context.config,
+                                                        forModule: ModuleNames.inapppurchase.lowercased(),
+                                                        isCritical: true)
+        return InAppPurchaseManager(delegate: delegate,
+                                    diskStorage: storage,
+                                    logger: context.config.logger,
+                                    transactionSource: transactionSource)
     }
 
     /// Tracks a purchase made by the app. Pass the `VerificationResult` from the app's own purchase call, such as the value in
@@ -67,6 +90,6 @@ public class InAppPurchaseModule: Collector {
     /// Tealium never calls `finish()`, so the app still has to after delivering the content.
     @available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
     public func track(_ result: VerificationResult<Transaction>) {
-        (manager as? InAppPurchaseManager)?.handle(result, autotracked: false)
+        (manager as? InAppPurchaseManager)?.handle(InAppPurchaseVerification(result), autotracked: false)
     }
 }
