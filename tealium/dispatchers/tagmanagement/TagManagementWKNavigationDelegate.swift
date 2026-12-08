@@ -7,8 +7,8 @@
 
 #if os(iOS)
 import Foundation
-@preconcurrency import WebKit
 import TealiumCore
+@preconcurrency import WebKit
 
 extension TagManagementWKWebView: WKNavigationDelegate {
 

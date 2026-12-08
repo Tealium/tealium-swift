@@ -6,8 +6,8 @@
 #if os(iOS) || os(tvOS)
 import Foundation
 import SwiftUI
-import UIKit
 import TealiumCore
+import UIKit
 
 /**
  * Adds a `trackViewControllerAppearence` method that you can call from viewDidAppear to automatically track view appearence.

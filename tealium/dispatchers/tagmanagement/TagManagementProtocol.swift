@@ -7,9 +7,9 @@
 
 #if os(iOS)
 import Foundation
+import TealiumCore
 import UIKit
 import WebKit
-import TealiumCore
 
 protocol TagManagementProtocol {
 
