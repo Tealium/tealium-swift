@@ -15,9 +15,7 @@ import UIKit
 #endif
 #endif
 
-#if lifecycle
 import TealiumCore
-#endif
 
 public class LifecycleModule: Collector {
 

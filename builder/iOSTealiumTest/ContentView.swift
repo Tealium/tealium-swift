@@ -22,6 +22,7 @@ class IAPHelper: ObservableObject {
     @Published var product: Product?
 
     init() {
+        guard !TealiumHelper.isHostingTests else { return }
         Task {
             product = try? await Product.products(for: ["com.tealium.iOSTealiumTestApp.product1"]).first
         }

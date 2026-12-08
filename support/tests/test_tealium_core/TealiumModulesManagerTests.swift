@@ -120,7 +120,11 @@ class TealiumModulesManagerTests: XCTestCase {
     }
 
     func testSendTrack() {
-        TealiumExpectations.expectations["sendTrack"] = expectation(description: "sendTrack")
+        let sendTrack = expectation(description: "sendTrack")
+        // The test checks that a track reaches the dispatch manager. The ModulesManager can send other tracks of its own, even
+        // after the test has ended, and with the default assertForOverFulfill those extra calls fail whichever test runs then.
+        sendTrack.assertForOverFulfill = false
+        TealiumExpectations.expectations["sendTrack"] = sendTrack
         let modulesManager = self.modulesManager
         modulesManager.collectors = []
         modulesManager.dispatchers = []
@@ -158,7 +162,10 @@ class TealiumModulesManagerTests: XCTestCase {
         dummyDequeue.asyncExpectation = expect
         modulesManager.dispatchManager = dummyDequeue
         modulesManager.requestDequeue(reason: "test")
-        wait(for: [expect], timeout: 1.0)
+        // requestDequeue hands the request to the serial background queue, so once the queue has run everything submitted before
+        // this point the dispatch manager has been asked to dequeue. Waiting for the queue doesn't depend on how busy the runner is.
+        TealiumQueues.backgroundSerialQueue.sync { }
+        wait(for: [expect], timeout: 0)
     }
 
     func testSetupDispatchListeners() {

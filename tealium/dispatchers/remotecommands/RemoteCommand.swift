@@ -7,9 +7,7 @@
 
 #if os(iOS)
 import Foundation
-#if remotecommands
 import TealiumCore
-#endif
 
 /// Designed to be subclassed. Allows Remote Commands to be created by host apps,
 /// and called on-demand by the Tag Management module

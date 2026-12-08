@@ -8,9 +8,7 @@
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import CoreLocation
 import Foundation
-#if location
 import TealiumCore
-#endif
 
 public class TealiumLocationManager: NSObject, CLLocationManagerDelegate, TealiumLocationManagerProtocol, ItemsProviderDelegate {
     var config: TealiumConfig

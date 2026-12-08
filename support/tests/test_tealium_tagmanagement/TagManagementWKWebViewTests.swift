@@ -13,6 +13,11 @@ import UIKit
 
 class TagManagementWKWebViewTests: XCTestCase {
     let testURL = TestTealiumHelper().newConfig().webviewURL
+    // `enable` completes only once the real remote webview reaches a terminal load state, and the reload and track calls run
+    // JS on the main thread; both can be slow on a loaded CI runner, so the timeouts are generous safety nets (they only
+    // extend the failure case, not the success case).
+    let webviewLoadTimeout: TimeInterval = 30
+    let javascriptTimeout: TimeInterval = 10
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
     }
@@ -105,7 +110,7 @@ class TagManagementWKWebViewTests: XCTestCase {
             dispatchPrecondition(condition: .onQueueAsBarrier(TealiumQueues.backgroundSerialQueue))
             expectation.fulfill()
         }
-        waitForExpectations(timeout: 5)
+        waitForExpectations(timeout: webviewLoadTimeout)
     }
     
     @available(iOS 10.0, *)
@@ -134,13 +139,13 @@ class TagManagementWKWebViewTests: XCTestCase {
         tagManagementWV.enable(webviewURL: testURL, delegates: nil, view: view) { _, error in
             enableComplete.fulfill()
         }
-        waitForExpectations(timeout: 5)
+        waitForExpectations(timeout: webviewLoadTimeout)
         let expectation = expectation(description: "Reload complete")
         tagManagementWV.reload { _, _, _ in
             dispatchPrecondition(condition: .onQueueAsBarrier(TealiumQueues.backgroundSerialQueue))
             expectation.fulfill()
         }
-        waitForExpectations(timeout: 5)
+        waitForExpectations(timeout: javascriptTimeout)
     }
     
     @available(iOS 10.0, *)
@@ -153,7 +158,7 @@ class TagManagementWKWebViewTests: XCTestCase {
         tagManagementWV.enable(webviewURL: testURL, delegates: nil, view: view) { _, error in
             enableComplete.fulfill()
         }
-        waitForExpectations(timeout: 5)
+        waitForExpectations(timeout: webviewLoadTimeout)
         let expectation = expectation(description: "Reload complete")
         expectation.expectedFulfillmentCount = 5
         for _ in 0..<5 {
@@ -162,7 +167,7 @@ class TagManagementWKWebViewTests: XCTestCase {
                 expectation.fulfill()
             }
         }
-        waitForExpectations(timeout: 3)
+        waitForExpectations(timeout: javascriptTimeout)
     }
     
     @available(iOS 10.0, *)
@@ -175,13 +180,13 @@ class TagManagementWKWebViewTests: XCTestCase {
         tagManagementWV.enable(webviewURL: testURL, delegates: nil, view: view) { _, error in
             enableComplete.fulfill()
         }
-        waitForExpectations(timeout: 5)
+        waitForExpectations(timeout: webviewLoadTimeout)
         let expectation = expectation(description: "Track complete")
         tagManagementWV.track(["something":"value"]) { _, _, _ in
             dispatchPrecondition(condition: .onQueueAsBarrier(TealiumQueues.backgroundSerialQueue))
             expectation.fulfill()
         }
-        waitForExpectations(timeout: 3)
+        waitForExpectations(timeout: javascriptTimeout)
     }
 
     @available(iOS 10.0, *)
@@ -194,16 +199,13 @@ class TagManagementWKWebViewTests: XCTestCase {
         tagManagementWV.enable(webviewURL: testURL, delegates: nil, view: view) { _, error in
             enableComplete.fulfill()
         }
-        // `enable` completes only once the real remote webview reaches a terminal load state, and
-        // `trackMultiple` runs JS on the main thread; both can be slow on a loaded CI runner, so the
-        // timeouts are generous safety nets (they only extend the failure case, not the success case).
-        waitForExpectations(timeout: 30)
+        waitForExpectations(timeout: webviewLoadTimeout)
         let expectation = expectation(description: "TrackMultiple complete")
         tagManagementWV.trackMultiple([["something":"value"], ["somethingelse": "value"]]) { _, _, _ in
             dispatchPrecondition(condition: .onQueueAsBarrier(TealiumQueues.backgroundSerialQueue))
             expectation.fulfill()
         }
-        waitForExpectations(timeout: 10)
+        waitForExpectations(timeout: javascriptTimeout)
     }
     
     @available(iOS 10.0, *)

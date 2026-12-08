@@ -129,11 +129,17 @@ class PublishSettingsTests: XCTestCase {
         let config = testTealiumConfig.copy
         config.shouldUseRemotePublishSettings = true
         let delegate = GetSavePublishSettings()
-        let retriever = TealiumPublishSettingsRetriever(config: config, diskStorage: MockTealiumDiskStorage(), urlSession: MockURLSessionPublishSettings(), delegate: delegate)
-        XCTAssertNil(retriever.cachedSettings)
+        // The retriever starts fetching in init and saves the result on backgroundSerialQueue, so it's created on that queue:
+        // otherwise the save can run before the check that nothing is cached yet.
+        let retriever = TealiumQueues.backgroundSerialQueue.sync {
+            let retriever = TealiumPublishSettingsRetriever(config: config, diskStorage: MockTealiumDiskStorage(), urlSession: MockURLSessionPublishSettings(), delegate: delegate)
+            XCTAssertNil(retriever.cachedSettings)
+            return retriever
+        }
         TealiumQueues.backgroundSerialQueue.sync {
             wait(for: [PublishSettingsTests.delegateExpectationSuccess!], timeout: 1)
         }
+        XCTAssertNotNil(retriever.cachedSettings)
     }
 
     

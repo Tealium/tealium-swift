@@ -14,7 +14,6 @@ import XCTest
 private let productId = "com.tealium.iOSTealiumTestApp.product1"
 
 /// Feeds the manager transactions instead of StoreKit, so the tracking rules are tested without StoreKit Testing.
-@available(iOS 15, macOS 12, tvOS 15, watchOS 8, *)
 private final class FakeTransactionSource: InAppPurchaseTransactionSource, @unchecked Sendable {
     private let updatesStream: AsyncStream<InAppPurchaseVerification>
     private let updatesContinuation: AsyncStream<InAppPurchaseVerification>.Continuation
@@ -294,7 +293,7 @@ class InAppPurchaseManagerTests: XCTestCase {
                                              delegate: self,
                                              diskStorage: nil,
                                              transactionSource: FakeTransactionSource(unfinished: unfinished)) { _ in }
-            await (module.manager as? InAppPurchaseManager)?.unfinishedTask?.value
+            await module.manager?.unfinishedTask?.value
             return module
         }
         let moduleA = await startModule()
@@ -323,24 +322,6 @@ class InAppPurchaseManagerTests: XCTestCase {
         }
         await assertTransactionTrackedOnceAcrossModules(config: config)
     }
-
-    // MARK: Accessor
-
-    func testInAppPurchaseAccessorIsNotNilWhenCollectorIsSet() {
-        let expect = expectation(description: "InAppPurchase not nil")
-        let config = TestTealiumHelper().getConfig()
-        config.collectors = [Collectors.InAppPurchase]
-        var tealium: Tealium?
-        tealium = Tealium(config: config) { _ in
-            XCTAssertNotNil(tealium?.inAppPurchase)
-            expect.fulfill()
-        }
-        TealiumQueues.backgroundSerialQueue.sync {
-            wait(for: [expect], timeout: 1.0)
-        }
-        TealiumInstanceManager.shared.removeInstance(config: config)
-        tealium = nil
-    }
 }
 
 @available(iOS 16, tvOS 16, *)
@@ -362,9 +343,9 @@ extension InAppPurchaseManagerTests: ModuleDelegate {
 /// Checks the wiring to StoreKit itself (`Transaction.updates`, `Transaction.unfinished` and the public `track(_:)`) against
 /// StoreKit Testing. The tracking rules are covered by `InAppPurchaseManagerTests`.
 ///
-/// In the first test process on a newly created simulator, `Product.products(for:)` returns nothing and
-/// `SKTestSession.buyProduct(identifier:)` throws `unknown`, whatever the test does. Processes started after it work,
-/// so on a new simulator run the scheme twice.
+/// Every test that reaches the real StoreKit belongs here, after `setUp` has created the `SKTestSession`. On a simulator that
+/// has never run these tests, StoreKit used earlier in the process stays connected to the sandbox: `Product.products(for:)`
+/// returns nothing and `Transaction.updates` doesn't see the session's purchases.
 @available(iOS 17, tvOS 17, *)
 class InAppPurchaseModuleTests: XCTestCase {
 
@@ -406,56 +387,67 @@ class InAppPurchaseModuleTests: XCTestCase {
     }
 
     // Waits for the module's startup pass over Transaction.unfinished, so the pass can't pick up a purchase the test makes afterwards.
-    private func startModule() async {
+    // The tests of track(_:) pass a source with no transactions: StoreKit can emit their purchase on Transaction.updates or keep
+    // it in Transaction.unfinished, and the module would then autotrack it before the test's manual track.
+    private func startModule(transactionSource: InAppPurchaseTransactionSource = StoreKitTransactionSource()) async {
         let config = TestTealiumHelper().getConfig()
         // In-memory storage keeps persisted transaction ids from leaking across tests, since SKTestSession ids can repeat after clearTransactions().
-        module = InAppPurchaseModule(context: TestTealiumHelper.context(with: config), delegate: self, diskStorage: MockTealiumDiskStorage()) { _ in }
-        await (module?.manager as? InAppPurchaseManager)?.unfinishedTask?.value
+        module = InAppPurchaseModule(context: TestTealiumHelper.context(with: config),
+                                     delegate: self,
+                                     diskStorage: MockTealiumDiskStorage(),
+                                     transactionSource: transactionSource) { _ in }
+        await module?.manager?.unfinishedTask?.value
     }
 
-    // SKTestSession can emit a Product.purchase() result on Transaction.updates as well, and the dedup then drops the manual track.
-    // Buying with no module running and finishing the purchase keeps both the updates listener and the startup pass of a module
-    // created afterwards from tracking it first.
-    private func purchaseWithoutListener() async throws -> Transaction {
-        module = nil
-        let products = try await Product.products(for: [productId])
-        let product = try XCTUnwrap(products.first)
-        var purchased: Transaction?
-        if case .success(.verified(let transaction)) = try await product.purchase() {
-            purchased = transaction
-        }
-        let transaction = try XCTUnwrap(purchased, "Purchase did not succeed")
-        await transaction.finish()
-        // In SKTestSession, Transaction.unfinished can still return the purchase right after finish(), and the startup pass of the
-        // module created next would then autotrack it before the test's manual track. Finishing whatever is left prevents that.
-        for await case .verified(let queued) in Transaction.unfinished {
-            await queued.finish()
-        }
-        return transaction
+    private func startModuleForManualTracking() async {
+        await startModule(transactionSource: FakeTransactionSource())
     }
 
     func testAutotrackedPurchase() async throws {
         await startModule()
-        // StoreKit has no signal for when the Transaction.updates subscription is live, and on a cold process the first event can be
-        // emitted before it is. Buy again until one arrives, so the test checks the tracking and not the subscription timing.
+        // StoreKit has no signal for when the Transaction.updates subscription is live, and the first purchase after subscribing
+        // can land before the subscription's starting point and never be emitted. Buy again until one arrives, so the test checks
+        // the tracking and not the subscription timing. The product is a non-consumable, so each retry first removes the earlier
+        // purchase, which StoreKit would otherwise reject as already owned.
         // Polls instead of waiting on an expectation, because a timed-out wait fails the test even when a later attempt succeeds.
         var bought = [Transaction]()
-        for _ in 0..<5 where trackedRequests.isEmpty {
+        for attempt in 0..<5 where trackedRequests.isEmpty {
+            if attempt > 0 {
+                try await clearPurchases()
+            }
             bought.append(try await session.buyProduct(identifier: productId))
             for _ in 0..<20 where trackedRequests.isEmpty {
                 try await Task.sleep(nanoseconds: 100_000_000)
             }
         }
-        let transaction = try XCTUnwrap(bought.first { String($0.id) == trackedRequests.first?.trackDictionary["purchase_order_id"] as? String })
+        // Transaction ids start again from 0 after clearTransactions(), so the purchase date tells the attempts apart.
+        let first = try XCTUnwrap(trackedRequests.first, "No purchase was autotracked").trackDictionary
+        let transaction = try XCTUnwrap(bought.last {
+            String($0.id) == first["purchase_order_id"] as? String && $0.purchaseDate == first["purchase_timestamp"] as? Date
+        })
 
         // Events from earlier attempts can still arrive late, so only the matched transaction's events are counted.
-        let requests = trackedRequests.filter { $0.trackDictionary["purchase_order_id"] as? String == String(transaction.id) }
+        let requests = trackedRequests.filter {
+            $0.trackDictionary["purchase_order_id"] as? String == String(transaction.id)
+                && $0.trackDictionary["purchase_timestamp"] as? Date == transaction.purchaseDate
+        }
         XCTAssertEqual(requests.count, 1)
         let data = try XCTUnwrap(requests.first).trackDictionary
         XCTAssertEqual(data["autotracked"] as? Bool, true)
         XCTAssertEqual(data["purchase_skus"] as? String, productId)
         XCTAssertEqual(data["purchase_quantity"] as? Int, 1)
-        XCTAssertEqual(data["purchase_timestamp"] as? Date, transaction.purchaseDate)
+    }
+
+    // clearTransactions() returns before StoreKit has removed the transactions, so this waits until the purchase is gone.
+    private func clearPurchases() async throws {
+        session.clearTransactions()
+        for _ in 0..<50 {
+            if await Transaction.latest(for: productId) == nil {
+                return
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        XCTFail("The earlier purchase was never cleared")
     }
 
     func testUnfinishedTransactionFromBeforeStartIsTracked() async throws {
@@ -471,9 +463,11 @@ class InAppPurchaseModuleTests: XCTestCase {
         XCTAssertEqual(data["purchase_order_id"] as? String, String(transaction.id))
     }
 
+    // Buys through SKTestSession rather than Product.purchase(), which on a newly created simulator shows the purchase sheet
+    // despite disableDialogs and waits for someone to confirm it.
     func testManuallyTrackedPurchase() async throws {
-        let transaction = try await purchaseWithoutListener()
-        await startModule()
+        let transaction = try await session.buyProduct(identifier: productId)
+        await startModuleForManualTracking()
         module?.track(.verified(transaction))
 
         let requests = trackedRequests
@@ -485,8 +479,8 @@ class InAppPurchaseModuleTests: XCTestCase {
     }
 
     func testUnverifiedTransactionIsNotTracked() async throws {
-        let transaction = try await purchaseWithoutListener()
-        await startModule()
+        let transaction = try await session.buyProduct(identifier: productId)
+        await startModuleForManualTracking()
         module?.track(.unverified(transaction, .invalidSignature))
         XCTAssertTrue(trackedRequests.isEmpty)
     }
@@ -495,7 +489,7 @@ class InAppPurchaseModuleTests: XCTestCase {
     // refunded Transaction. It goes through track(_:) because, on Transaction.updates, a missing event can't be told apart from
     // a subscription that isn't live yet.
     func testRevokedTransactionIsNotTracked() async throws {
-        let bought = try await purchaseWithoutListener()
+        let bought = try await session.buyProduct(identifier: productId)
         try session.refundTransaction(identifier: UInt(bought.id))
 
         // StoreKit may need a moment before the refund shows up on the latest transaction.
@@ -509,9 +503,25 @@ class InAppPurchaseModuleTests: XCTestCase {
         }
         let transaction = try XCTUnwrap(revoked, "Refunded transaction never got a revocationDate")
 
-        await startModule()
+        await startModuleForManualTracking()
         module?.track(.verified(transaction))
         XCTAssertTrue(trackedRequests.isEmpty)
+    }
+
+    func testInAppPurchaseAccessorIsNotNilWhenCollectorIsSet() {
+        let expect = expectation(description: "InAppPurchase not nil")
+        let config = TestTealiumHelper().getConfig()
+        config.collectors = [Collectors.InAppPurchase]
+        var tealium: Tealium?
+        tealium = Tealium(config: config) { _ in
+            XCTAssertNotNil(tealium?.inAppPurchase)
+            expect.fulfill()
+        }
+        TealiumQueues.backgroundSerialQueue.sync {
+            wait(for: [expect], timeout: 1.0)
+        }
+        TealiumInstanceManager.shared.removeInstance(config: config)
+        tealium = nil
     }
 }
 

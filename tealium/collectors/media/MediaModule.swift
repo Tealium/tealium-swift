@@ -7,9 +7,7 @@
 #if !os(tvOS) && !os(macOS)
 import UIKit
 #endif
-#if media
 import TealiumCore
-#endif
 
 public class MediaModule: Collector {
 

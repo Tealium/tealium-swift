@@ -32,6 +32,10 @@ class TealiumHelper: ObservableObject {
     var onWillTrack: TealiumObservable<[String: Any]>
     @Published var visitorProfile: TealiumVisitorProfile?
     static let shared = TealiumHelper()
+    // When this app hosts unit tests, StoreKit has to stay untouched until the tests create their SKTestSession. On a simulator
+    // that has never run them, StoreKit used earlier in the process stays connected to the sandbox instead of the test's
+    // .storekit configuration, and the InAppPurchase tests get no products and can't buy anything.
+    static let isHostingTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     var tealium: Tealium?
     var enableHelperLogs = true
 
@@ -118,6 +122,9 @@ class TealiumHelper: ObservableObject {
                 Dispatchers.Collect
             ]
         #endif
+        if TealiumHelper.isHostingTests {
+            config.collectors?.removeAll { ObjectIdentifier($0) == ObjectIdentifier(Collectors.InAppPurchase) }
+        }
         tealium = Tealium(config: config) { [weak self] response in
             guard let self = self,
                 let teal = self.tealium
