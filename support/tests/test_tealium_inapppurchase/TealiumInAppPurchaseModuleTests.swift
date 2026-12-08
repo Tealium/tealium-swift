@@ -361,8 +361,9 @@ extension InAppPurchaseManagerTests: ModuleDelegate {
 /// Checks the wiring to StoreKit itself (`Transaction.updates`, `Transaction.unfinished` and the public `track(_:)`) against
 /// StoreKit Testing. The tracking rules are covered by `InAppPurchaseManagerTests`.
 ///
-/// Skipped when `TEALIUM_SKIP_STOREKIT_TESTS` is set, as on CI: in the first test process on a newly created simulator,
-/// `Product.products(for:)` returns nothing and `SKTestSession.buyProduct(identifier:)` throws `unknown`, whatever the test does.
+/// In the first test process on a newly created simulator, `Product.products(for:)` returns nothing and
+/// `SKTestSession.buyProduct(identifier:)` throws `unknown`, whatever the test does. CI runs this scheme once to warm StoreKit
+/// Testing up before the real run.
 @available(iOS 17, tvOS 17, *)
 class InAppPurchaseModuleTests: XCTestCase {
 
@@ -379,8 +380,6 @@ class InAppPurchaseModuleTests: XCTestCase {
     }
 
     override func setUp() async throws {
-        try XCTSkipIf(ProcessInfo.processInfo.environment["TEALIUM_SKIP_STOREKIT_TESTS"] != nil,
-                      "StoreKit Testing is unreliable on CI; run these tests locally.")
         session = try SKTestSession(configurationFileNamed: "StoreKitTesting")
         session.disableDialogs = true
         session.clearTransactions()

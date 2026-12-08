@@ -30,6 +30,6 @@ if [ -z "$udid" ]; then
 fi
 
 echo "Booting \"$device\" on $runtime ($udid)"
-xcrun simctl boot "$udid"
+# -b boots the device if it isn't booted yet, so this also works when it already is.
 xcrun simctl bootstatus "$udid" -b
 echo "udid=$udid" >> "$GITHUB_OUTPUT"

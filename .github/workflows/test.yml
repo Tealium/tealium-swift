@@ -21,9 +21,6 @@ jobs:
     timeout-minutes: 60
     env:
       working-directory: ./builder
-      # xcodebuild passes TEST_RUNNER_-prefixed variables to the test process without the prefix. StoreKit Testing is unreliable on
-      # CI runners (see InAppPurchaseModuleTests), so its tests are skipped here; the tracking rules are covered without StoreKit.
-      TEST_RUNNER_TEALIUM_SKIP_STOREKIT_TESTS: 1
     strategy:
       fail-fast: false
       matrix:
@@ -54,6 +51,12 @@ jobs:
       - name: Boot simulator
         id: simulator
         run: .github/scripts/boot-simulator.sh iOS "${{ matrix.device }}"
+      # On a new simulator the first test process gets nothing from StoreKit Testing: Product.products(for:) is empty and
+      # SKTestSession.buyProduct(identifier:) throws "unknown". Processes started after it work, so this run only warms it up.
+      - name: Warm up StoreKit Testing
+        if: matrix.scheme == 'TealiumInAppPurchaseTests-iOS'
+        run: fastlane scan --scheme "${{ matrix.scheme }}" --derived-data-path "./build" --output_directory "./warmup_output" --fail_build false --parallel_testing false --xcodebuild_formatter "xcbeautify -q --is-ci" --destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}"
+        working-directory: ${{env.working-directory}}
       - name: Test - "${{ matrix.scheme }}"
         run: fastlane scan --scheme "${{ matrix.scheme }}" --output_files "${{ matrix.scheme }}" --derived-data-path "./build" --skip_build true --result_bundle true --output_types junit --parallel_testing false --xcodebuild_formatter "xcbeautify -q --is-ci"  --destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}"
         working-directory: ${{env.working-directory}}
