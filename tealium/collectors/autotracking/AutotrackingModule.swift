@@ -48,7 +48,7 @@ public class AutotrackingModule: Collector, ItemsProviderDelegate {
                                                                                                   forModule: ModuleNames.autotracking.lowercased(),
                                                                                                   isCritical: false))
         blocklistProvider.loadItems(delegate: self)
-        TealiumQueues.secureMainThreadExecution {
+        TealiumQueues.secureMainThreadExecution { [self] in
             AutotrackingModule.onAutoTrackView.subscribe { [weak self] viewName in
                 self?.requestViewTrack(viewName: viewName)
             }.toDisposeBag(self.disposeBag)

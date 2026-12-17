@@ -35,7 +35,7 @@ public class TagManagementModule: Dispatcher {
         self.config = config
         self.delegate = delegate
         self.tagManagement = tagManagement
-        TealiumQueues.backgroundSerialQueue.async { // This is required cause modules are not present yet
+        TealiumQueues.backgroundSerialQueue.async { [self] in // This is required cause modules are not present yet
             TagManagementUrlBuilder(modules: context.modules, baseURL: config.webviewURL)
                 .createUrl { [weak self] url in
                     self?.tagManagement.enable(webviewURL: url,
