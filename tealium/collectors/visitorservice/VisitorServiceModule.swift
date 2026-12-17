@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if visitorservice
 import TealiumCore
-#endif
 
 public class VisitorServiceModule: Collector, DispatchListener {
 
@@ -60,7 +58,7 @@ public class VisitorServiceModule: Collector, DispatchListener {
         self.visitorServiceManager = visitorServiceManager ?? VisitorServiceManager(config: config,
                                                                                     delegate: config.visitorServiceDelegate,
                                                                                     diskStorage: self.diskStorage)
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.async { [self] in
             context.onVisitorId?.subscribe { [weak self] visitorId in
                 guard let self = self,
                       visitorId != self.lastVisitorId

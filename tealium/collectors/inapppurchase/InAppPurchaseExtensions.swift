@@ -6,9 +6,7 @@
 //
 
 import StoreKit
-#if inapppurchase
 import TealiumCore
-#endif
 
 @available(watchOS 6.2, *)
 public extension Collectors {

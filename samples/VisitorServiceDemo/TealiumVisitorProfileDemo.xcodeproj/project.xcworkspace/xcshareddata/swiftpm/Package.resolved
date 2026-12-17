@@ -1,0 +1,24 @@
+{
+  "originHash" : "85f741110a8ff2f2f85cc55ee4b38ea0e06ecddb40ae2f862c487e0ebcbaed10",
+  "pins" : [
+    {
+      "identity" : "sclalertview-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/vikmeup/SCLAlertView-Swift",
+      "state" : {
+        "revision" : "a36c9258dc623f368753a17d4bea4e0a751bc02f",
+        "version" : "0.8.2"
+      }
+    },
+    {
+      "identity" : "swiftconfettiview",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ugurethemaydin/SwiftConfettiView",
+      "state" : {
+        "revision" : "2000f281042e4e4a95a7502211eda8dc5cf6ea3a",
+        "version" : "2.0.0"
+      }
+    }
+  ],
+  "version" : 3
+}

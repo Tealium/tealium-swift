@@ -5,7 +5,8 @@
 
 import SwiftUI
 import AVKit
-import TealiumSwift
+import TealiumCore
+import TealiumMedia
 
 struct ContentView: View {
     @State private var video = Video()

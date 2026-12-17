@@ -1,0 +1,15 @@
+{
+  "originHash" : "eb3878298935ab5111b0a4c9bb0d55b2bca22a310ddd9bd9d52f7d694b3082d3",
+  "pins" : [
+    {
+      "identity" : "eureka",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/xmartlabs/Eureka",
+      "state" : {
+        "revision" : "028ef8e3191a256b8f6b8bb6b9496efcb0762dbc",
+        "version" : "5.5.0"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if momentsapi
 import TealiumCore
-#endif
 
 protocol MomentsAPI: AnyObject {
     func fetchEngineResponse(engineID: String, completion: @escaping (Result<EngineResponse, Error>) -> Void)

@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if media
 import TealiumCore
-#endif
 
 public enum StreamType: String, Codable {
     case aod

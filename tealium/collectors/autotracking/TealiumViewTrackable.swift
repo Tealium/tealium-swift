@@ -5,9 +5,7 @@
 //  Copyright © 2021 Tealium, Inc. All rights reserved.
 //
 
-#if autotracking
 import TealiumCore
-#endif
 
 import Foundation
 #if canImport(SwiftUI) && (arch(arm64) || arch(x86_64))

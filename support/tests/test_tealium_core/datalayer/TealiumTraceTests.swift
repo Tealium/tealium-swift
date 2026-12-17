@@ -71,24 +71,25 @@ class TealiumTraceTests: XCTestCase {
         XCTAssertNil(mockDataLayer.traceId)
     }
 
+    // The kill_visitor_session event goes through the dispatch pipeline, which waits for the connectivity monitor, so the test can't
+    // drain a single queue to know it has been sent. The timeout only bounds how long that may take on a slow runner.
+    private let dispatchTimeout: TimeInterval = 10
+
     func testKillVisitorSession() {
         TealiumTraceTests.expectation = self.expectation(description: "testKillVisitorSession")
         let testTraceId = self.testTraceId
         tealium.joinTrace(id: testTraceId)
         tealium.killTraceVisitorSession()
-        wait(for: [TealiumTraceTests.expectation], timeout: 3.0)
+        wait(for: [TealiumTraceTests.expectation], timeout: dispatchTimeout)
     }
 
     func testHandleDeepLink_joinTrace() {
         let someTraceId = "someTraceId"
         let link = URL(string: "https://tealium.com?tealium_trace_id=\(someTraceId)")!
         tealium.handleDeepLink(link)
-        let expectBackgroundQueueBlock = XCTestExpectation()
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertEqual(self.mockDataLayer.traceId!, someTraceId)
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [expectBackgroundQueueBlock], timeout: 2)
     }
     
     func testHandleDeepLinkJoinTrace_RightAfterInit() {
@@ -96,12 +97,9 @@ class TealiumTraceTests: XCTestCase {
         let link = URL(string: "https://tealium.com?tealium_trace_id=\(testTraceId)")!
         let localTealium = testTealium
         localTealium.handleDeepLink(link)
-        let expectBackgroundQueueBlock = XCTestExpectation()
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertEqual(self.mockDataLayer.traceId!, testTraceId)
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [expectBackgroundQueueBlock], timeout: 2)
     }
 
     func testHandleDeepLink_joinTraceDoesNotRunIfQRTraceDisabled() {
@@ -114,7 +112,7 @@ class TealiumTraceTests: XCTestCase {
             let testTraceId = self.testTraceId
             let link = URL(string: "https://tealium.com?tealium_trace_id=\(testTraceId)")!
             tealium.handleDeepLink(link)
-            TealiumQueues.backgroundSerialQueue.async {
+            TealiumQueues.backgroundSerialQueue.sync {
                 XCTAssertNil(self.mockDataLayer.traceId)
                 TealiumTraceTests.expectation.fulfill()
             }
@@ -128,26 +126,21 @@ class TealiumTraceTests: XCTestCase {
         XCTAssertEqual(mockDataLayer.traceId, testTraceId)
         let link = URL(string: "https://tealium.com?tealium_trace_id=\(testTraceId)&leave_trace")!
         tealium.handleDeepLink(link)
-        let expectBackgroundQueueBlock = XCTestExpectation()
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertNil(self.mockDataLayer.traceId)
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [expectBackgroundQueueBlock], timeout: 2)
     }
 
     func testHandleDeepLink_leaveTraceWithKillVisitorSession() {
         TealiumTraceTests.expectation = self.expectation(description: "testHandleDeepLink_leaveTraceWithKillVisitorSession")
-        let expectBackgroundQueueBlock = XCTestExpectation()
         let testTraceId = self.testTraceId
         tealium.joinTrace(id: testTraceId)
         let link = URL(string: "https://tealium.com?tealium_trace_id=\(testTraceId)&kill_visitor_session&leave_trace")!
         tealium.handleDeepLink(link)
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertNil(self.mockDataLayer.traceId)
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [TealiumTraceTests.expectation, expectBackgroundQueueBlock], timeout: 3)
+        wait(for: [TealiumTraceTests.expectation], timeout: dispatchTimeout)
     }
 
     func testHandleDeepLink_killVisitorSessionOnly() {
@@ -156,34 +149,28 @@ class TealiumTraceTests: XCTestCase {
         tealium.joinTrace(id: testTraceId)
         let link = URL(string: "https://tealium.com?tealium_trace_id=\(testTraceId)&kill_visitor_session")!
         tealium.handleDeepLink(link)
-        wait(for: [TealiumTraceTests.expectation], timeout: 3.0)
+        wait(for: [TealiumTraceTests.expectation], timeout: dispatchTimeout)
     }
 
     func testHandleDeepLink() {
         let link = URL(string: "https://tealium.com?tealium_trace_id=abc123&utm_param_1=hello&utm_param_2=test")!
         tealium.handleDeepLink(link)
-        let expectBackgroundQueueBlock = XCTestExpectation()
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertEqual(self.mockDataLayer.all[TealiumDataKey.deepLinkURL] as! String, link.absoluteString)
             XCTAssertEqual(self.mockDataLayer.all["deep_link_param_utm_param_1"] as! String, "hello")
             XCTAssertEqual(self.mockDataLayer.all["deep_link_param_utm_param_2"] as! String, "test")
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [expectBackgroundQueueBlock], timeout: 2)
     }
     
     func testHandleDeepLink_RightAfterInit() {
         let link = URL(string: "https://tealium.com?tealium_trace_id=abc123&utm_param_1=hello&utm_param_2=test")!
         let localTealium = testTealium
         localTealium.handleDeepLink(link)
-        let expectBackgroundQueueBlock = XCTestExpectation()
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertEqual(self.mockDataLayer.all[TealiumDataKey.deepLinkURL] as! String, link.absoluteString)
             XCTAssertEqual(self.mockDataLayer.all["deep_link_param_utm_param_1"] as! String, "hello")
             XCTAssertEqual(self.mockDataLayer.all["deep_link_param_utm_param_2"] as! String, "test")
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [expectBackgroundQueueBlock], timeout: 2)
     }
 
     func testHandleDeepLinkDoesNotAddDataIfDisabled() {
@@ -195,7 +182,7 @@ class TealiumTraceTests: XCTestCase {
         tealiumForConfig(config: config) { tealium in
             let link = URL(string: "https://tealium.com?tealium_trace_id=\(testTraceId)&utm_param_1=hello&utm_param_2=test")!
             tealium.handleDeepLink(link)
-            TealiumQueues.backgroundSerialQueue.async {
+            TealiumQueues.backgroundSerialQueue.sync {
                 XCTAssertNil(self.mockDataLayer.all[TealiumDataKey.deepLinkURL])
                 XCTAssertNil(self.mockDataLayer.all["deep_link_param_utm_param_1"])
                 XCTAssertNil(self.mockDataLayer.all["deep_link_param_utm_param_2"])
@@ -220,33 +207,27 @@ class TealiumTraceTests: XCTestCase {
             let link = URL(string: "https://tealium.com?tealium_trace_id=\(testTraceId)&utm_param_1=hello&utm_param_2=test")!
             tealium.handleDeepLink(link)
         }
-        wait(for: [deepLinkEventSent], timeout: 3.0)
+        wait(for: [deepLinkEventSent], timeout: dispatchTimeout)
     }
     
     func testHandleDeepLinkWithReferrerUrl() {
         let link = URL(string: "https://tealium.com")!
         let referrer = "https://google.com"
         tealium.handleDeepLink(link, referrer: Tealium.DeepLinkReferrer.fromUrl(URL(string: referrer)))
-        let expectBackgroundQueueBlock = XCTestExpectation()
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertEqual(self.mockDataLayer.all[TealiumDataKey.deepLinkURL] as! String, link.absoluteString)
             XCTAssertEqual(self.mockDataLayer.all[TealiumDataKey.deepLinkReferrerUrl] as! String, referrer)
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [expectBackgroundQueueBlock], timeout: 2)
     }
     
     func testHandleDeepLinkWithReferrerApp() {
         let link = URL(string: "https://tealium.com")!
         let referrer = "com.tealium.someApp"
         tealium.handleDeepLink(link, referrer: Tealium.DeepLinkReferrer.fromAppId(referrer))
-        let expectBackgroundQueueBlock = XCTestExpectation()
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertEqual(self.mockDataLayer.all[TealiumDataKey.deepLinkURL] as! String, link.absoluteString)
             XCTAssertEqual(self.mockDataLayer.all[TealiumDataKey.deepLinkReferrerApp] as! String, referrer)
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [expectBackgroundQueueBlock], timeout: 2)
     }
     
     func testHandleToDeepLinksWithDifferentQueryParams() {
@@ -255,14 +236,11 @@ class TealiumTraceTests: XCTestCase {
         let localTealium = testTealium
         localTealium.handleDeepLink(link)
         localTealium.handleDeepLink(link2)
-        let expectBackgroundQueueBlock = XCTestExpectation()
-        TealiumQueues.backgroundSerialQueue.async {
+        TealiumQueues.backgroundSerialQueue.sync {
             XCTAssertEqual(self.mockDataLayer.all[TealiumDataKey.deepLinkURL] as! String, link2.absoluteString)
             XCTAssertEqual(self.mockDataLayer.all["deep_link_param_queryParam2"] as! String, "value2")
             XCTAssertNil(self.mockDataLayer.all["deep_link_param_queryParam1"])
-            expectBackgroundQueueBlock.fulfill()
         }
-        wait(for: [expectBackgroundQueueBlock], timeout: 2)
     }
 }
 

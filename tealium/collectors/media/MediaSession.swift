@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if media
 import TealiumCore
-#endif
 
 public protocol MediaSessionProtocol: MediaSessionEvents {
     var bitrate: Int? { get set }

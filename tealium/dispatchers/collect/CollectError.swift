@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if collect
 import TealiumCore
-#endif
 
 public enum CollectError: TealiumErrorEnum {
     case collectNotInitialized

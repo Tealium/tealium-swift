@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if media
 import TealiumCore
-#endif
 
 public protocol MediaDispatch: TealiumDispatch {
     var event: MediaEvent { get }

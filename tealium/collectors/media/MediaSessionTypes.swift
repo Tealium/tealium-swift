@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if media
 import TealiumCore
-#endif
 
 class FullPlaybackMediaSession: MediaSession { }
 

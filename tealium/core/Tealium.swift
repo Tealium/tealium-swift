@@ -49,7 +49,7 @@ public class Tealium {
             self.zz_internal_modulesManager = modulesManager ?? ModulesManager(context)
         }
 
-       TealiumQueues.secureMainThreadExecution {
+       TealiumQueues.secureMainThreadExecution { [self] in
            TealiumInstanceManager.shared.onOpenUrl.subscribe { [weak self] url in
                self?.handleDeepLink(url)
            }.toDisposeBag(self.disposeBag)

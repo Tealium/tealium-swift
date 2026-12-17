@@ -7,11 +7,9 @@
 
 #if os(iOS)
 import Foundation
+import TealiumCore
 import UIKit
 import WebKit
-#if tagmanagement
-import TealiumCore
-#endif
 
 enum InternalWebViewState: Int {
     case isLoaded = 0

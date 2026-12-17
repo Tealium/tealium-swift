@@ -8,9 +8,7 @@
 #if os(iOS)
 import Foundation
 
-#if tagmanagement
 import TealiumCore
-#endif
 
 public extension TealiumDataKey {
     static let jsCommand = "js_command"

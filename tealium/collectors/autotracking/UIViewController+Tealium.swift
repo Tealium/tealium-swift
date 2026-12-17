@@ -6,9 +6,7 @@
 //
 
 #if os(iOS) || os(tvOS)
-#if autotracking
 import TealiumCore
-#endif
 
 import Foundation
 import UIKit
