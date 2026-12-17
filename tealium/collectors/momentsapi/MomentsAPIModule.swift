@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if momentsapi
 import TealiumCore
-#endif
 
 public class TealiumMomentsAPIModule: Collector {
     public let id: String = ModuleNames.momentsapi

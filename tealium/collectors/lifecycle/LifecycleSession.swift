@@ -7,9 +7,7 @@
 
 import Foundation
 
-#if lifecycle
 import TealiumCore
-#endif
 
 // Represents a serializable block of time between a given wake and a sleep
 public struct LifecycleSession: Codable, Equatable {

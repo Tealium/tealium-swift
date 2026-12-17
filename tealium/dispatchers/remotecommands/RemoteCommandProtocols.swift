@@ -7,9 +7,7 @@
 
 #if os(iOS)
 import Foundation
-#if remotecommands
 import TealiumCore
-#endif
 
 public protocol RemoteCommandsManagerProtocol {
     var onCommandsChanged: TealiumObservable<[RemoteCommandProtocol]> { get }

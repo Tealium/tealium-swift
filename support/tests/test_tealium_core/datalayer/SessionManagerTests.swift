@@ -16,7 +16,8 @@ class SessionManagerTests: XCTestCase {
     var mockSessionStarter = MockTealiumSessionStarter()
     var mockURLSession = MockURLSessionSessionStarter()
     var mockDiskStorage = MockDataLayerDiskStorage()
-    var timeTraveler = TimeTraveler()
+    // Lazy so the date is taken when the test runs, not when XCTest creates every test case instance at launch.
+    lazy var timeTraveler = TimeTraveler()
     var lastTrackDate: Date!
     var numberOfTracks: Int!
 

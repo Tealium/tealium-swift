@@ -7,9 +7,7 @@
 //
 #if os(iOS)
 import Foundation
-#if tagmanagement
 import TealiumCore
-#endif
 
 class TagManagementUrlBuilder {
     let modules: [TealiumModule]?

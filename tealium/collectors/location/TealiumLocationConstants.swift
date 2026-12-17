@@ -8,9 +8,7 @@
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import Foundation
 
-#if location
 import TealiumCore
-#endif
 
 public extension TealiumDataKey {
     static let deviceLatitude = "latitude"

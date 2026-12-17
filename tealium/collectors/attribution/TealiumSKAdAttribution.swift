@@ -7,9 +7,7 @@
 
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import Foundation
-#if attribution
 import TealiumCore
-#endif
 
 public protocol TealiumSKAdAttributionProtocol {
     func extractConversionInfo(from dispatch: TealiumTrackRequest)

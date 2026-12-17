@@ -7,9 +7,7 @@
 
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import Foundation
-#if attribution
 import TealiumCore
-#endif
 
 extension TealiumConfigKey {
     static let isSearchAdsEnabled = "com.tealium.attribution.searchads.enable"

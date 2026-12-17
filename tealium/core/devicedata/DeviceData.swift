@@ -25,7 +25,7 @@ public class DeviceData: DeviceDataCollection {
         // spm
         let bundle = Bundle.module
         #else
-        // cocoapods/carthage
+        // carthage/xcframework
         let bundle = Bundle(for: type(of: self))
         #endif
 

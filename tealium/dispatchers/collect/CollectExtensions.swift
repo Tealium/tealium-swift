@@ -6,9 +6,7 @@
 //
 
 import Foundation
-#if collect
 import TealiumCore
-#endif
 
 extension TealiumConfigKey {
     static let overrideCollectUrl = "tealium_override_collect_url"

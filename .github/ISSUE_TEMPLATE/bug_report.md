@@ -13,7 +13,7 @@ iOS Version(s) [e.g. 12.1]:
 Xcode version [Xcode> About Xcode e.g. 10.1 (10B61)]:
 Swift version [e.g. 4.2]:
 Tealium Swift library version [e.g. 1.6.7]: 
-Dependency manager [None/Carthage/CocoaPods]:
+Dependency manager [Swift Package Manager/Carthage/XCFramework]:
 Dependency manager version: 
 
 **Describe the bug**

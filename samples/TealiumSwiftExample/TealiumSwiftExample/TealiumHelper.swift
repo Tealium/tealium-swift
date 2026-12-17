@@ -5,7 +5,18 @@
 //
 
 import Foundation
-import TealiumSwift
+import TealiumCore
+import TealiumCollect
+import TealiumLifecycle
+import TealiumVisitorService
+#if os(iOS)
+import TealiumTagManagement
+import TealiumRemoteCommands
+#if !targetEnvironment(macCatalyst)
+import TealiumAttribution
+import TealiumLocation
+#endif
+#endif
 
 enum TealiumConfiguration {
     static let account = "tealiummobile"

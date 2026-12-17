@@ -8,9 +8,7 @@
 #if os(iOS) && !targetEnvironment(macCatalyst)
 import CoreLocation
 import Foundation
-#if location
 import TealiumCore
-#endif
 
 public struct Geofence: Codable, Equatable {
     let name: String

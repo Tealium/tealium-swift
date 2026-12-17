@@ -9,9 +9,7 @@ import Foundation
 import UIKit
 #endif
 
-#if autotracking
 import TealiumCore
-#endif
 
 public class AutotrackingModule: Collector, ItemsProviderDelegate {
 

@@ -7,9 +7,7 @@
 
 import Foundation
 import StoreKit
-#if inapppurchase
 import TealiumCore
-#endif
 
 @available(watchOS 6.2, *)
 class InAppPurchaseManager: NSObject, SKPaymentTransactionObserver {

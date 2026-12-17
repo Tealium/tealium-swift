@@ -9,9 +9,7 @@
 import AdServices
 import Foundation
 
-#if attribution
 import TealiumCore
-#endif
 
 /// Testable replacement for Apple's AdClient.
 public protocol TealiumAdClientProtocol {
